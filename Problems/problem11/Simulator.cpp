@@ -31,17 +31,21 @@ Location Simulator::loc_from_direction(Location loc, Direction dir)
   return newloc;
 }
 
-void Simulator::update_acorn(Location loc) {
+void Simulator::update_acorn(Location loc)
+{
   Agent *acorn = simgrid.get_cell(loc);
 
-  if (!acorn->can_act())  {
+  if (!acorn->can_act())
+  {
     acorn->energize(0);
     return;
   }
 
-  for (int i = 0; i < Acorn::MOVES; i++)  {
+  for (int i = 0; i < Acorn::MOVES; i++)
+  {
     Location target = loc_from_direction(loc, acorn->action());
-    if (is_empty(target)) {
+    if (is_empty(target))
+    {
       simgrid.set_cell(target, new Acorn());
       acorn->act();
       return;
@@ -61,12 +65,14 @@ void Simulator::update_fox(Location loc)
   // TODO
 }
 
-bool Simulator::in_grid(Location loc) const {
+bool Simulator::in_grid(Location loc) const
+{
   int n = simgrid.get_size();
   return loc.row >= 0 && loc.col >= 0 && loc.row < n && loc.col < n;
 }
 
-bool Simulator::is_empty(Location loc) const {
+bool Simulator::is_empty(Location loc) const
+{
   return in_grid(loc) && get_type(loc) == NONE;
 }
 
@@ -85,23 +91,28 @@ int Simulator::size() const
   return simgrid.get_size();
 }
 
-AgentType Simulator::get_type(Location loc) const {
+AgentType Simulator::get_type(Location loc) const
+{
   Agent *agent = simgrid.get_cell(loc);
 
-  if (agent == nullptr) {
+  if (agent == nullptr)
+  {
     return NONE;
   }
 
   return agent->get_type();
 }
 
-bool Simulator::set(Location loc, AgentType atype) {
-  if (simgrid.get_cell(loc) != nullptr) {
+bool Simulator::set(Location loc, AgentType atype)
+{
+  if (simgrid.get_cell(loc) != nullptr)
+  {
     return false;
   }
 
   Agent *agent = nullptr;
-  switch (atype) {
+  switch (atype)
+  {
 
   case ACORN:
     agent = new Acorn();
@@ -120,13 +131,17 @@ bool Simulator::set(Location loc, AgentType atype) {
   return true;
 }
 
-bool Simulator::done() const {
+bool Simulator::done() const
+{
   int n = simgrid.get_size();
 
-  for (int r = 0; r < n; r++) {
-    for (int c = 0; c < n; c++) {
+  for (int r = 0; r < n; r++)
+  {
+    for (int c = 0; c < n; c++)
+    {
       AgentType type = get_type(Location{r, c});
-      if (type == SQUL || type == FOX) {
+      if (type == SQUL || type == FOX)
+      {
         return false;
       }
     }
@@ -135,11 +150,13 @@ bool Simulator::done() const {
   return true;
 }
 
-bool Simulator::remove(Location loc) {
-  if (get_type(loc) == NONE) {
+bool Simulator::remove(Location loc)
+{
+  if (get_type(loc) == NONE)
+  {
     return false;
   }
-  
+
   simgrid.set_cell(loc, nullptr);
   return true;
 }
@@ -149,27 +166,24 @@ void Simulator::clear()
   simgrid.clear();
 }
 
-bool Simulator::energize(Location loc, int energy)
-{
-  if (simgrid.get_cell(loc) == nullptr)
-  {
+bool Simulator::energize(Location loc, int energy) {
+  if (simgrid.get_cell(loc) == nullptr) {
     return false;
   }
+
   simgrid.get_cell(loc)->energize(energy);
   return true;
 }
 
-void Simulator::update()
-{
+void Simulator::update() {
   int size = simgrid.get_size();
-  for (int r = 0; r < size; r++)
-  {
-    for (int c = 0; c < size; c++)
-    {
+
+  for (int r = 0; r < size; r++) {
+    for (int c = 0; c < size; c++) {
       Location loc{r, c};
       AgentType type = get_type(loc);
-      switch (type)
-      {
+      switch (type) {
+
       case ACORN:
         update_acorn(loc);
         break;
@@ -182,6 +196,7 @@ void Simulator::update()
       case NONE:
         break;
       }
+      
     }
   }
 }
@@ -190,55 +205,44 @@ bool Simulator::export_image(std::string outfile)
 {
   int size = simgrid.get_size();
   // same cell size and digit size as export_animation, so the picture matches the GIF
-  int cell = (size <= 10) ? 56 : (size <= 16) ? 40
-                                              : 20;
-  int digit = (size <= 10) ? 3 : (size <= 16) ? 2
-                                              : 0;
+  int cell = (size <= 10) ? 56 : (size <= 16) ? 40 : 20;
+  int digit = (size <= 10) ? 3 : (size <= 16) ? 2 : 0;
+
   int side = size * cell;
   Canvas img(side, side);
 
-  for (int r = 0; r < size; r++)
-  {
-    for (int c = 0; c < size; c++)
-    {
+  for (int r = 0; r < size; r++) {
+    for (int c = 0; c < size; c++) {
       int x0 = c * cell, y0 = r * cell;
       img.fill(x0, y0, cell, cell, (r + c) % 2 == 0 ? GRASS_A : GRASS_B);
 
       AgentType type = get_type(Location{r, c});
-      if (type == NONE)
-      {
+      if (type == NONE) {
         continue;
       }
       // paint the agent's shape pixel by pixel, (dx, dy) measured from the cell center
       int h = cell * 3 / 7;
-      for (int dy = -h; dy <= h; dy++)
-      {
-        for (int dx = -h; dx <= h; dx++)
-        {
+      for (int dy = -h; dy <= h; dy++) {
+        for (int dx = -h; dx <= h; dx++) {
           bool inside = false;
           Color color = ACORN_C;
-          if (type == ACORN)
-          {
+          if (type == ACORN) {
             inside = dx * dx + dy * dy <= (h - 3) * (h - 3);
-          }
-          else if (type == SQUL)
-          {
+          } else if (type == SQUL) {
             inside = true;
             color = SQUL_C;
-          }
-          else
-          {
+          } else {
             inside = 4 * std::abs(dx) <= 3 * (h - dy); // triangle, wide at the top
             color = FOX_C;
           }
-          if (inside)
-          {
+
+          if (inside) {
             img.set(x0 + cell / 2 + dx, y0 + cell / 2 + dy, color);
           }
         }
       }
-      if (digit > 0)
-      {
+
+      if (digit > 0) {
         int energy = simgrid.get_cell(Location{r, c})->get_energy();
         img.number(energy, x0 + cell / 2, y0 + cell / 2 - (type == FOX ? 2 * digit : 0), digit);
       }
