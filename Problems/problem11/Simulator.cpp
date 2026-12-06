@@ -114,10 +114,6 @@ int Simulator::size() const
 }
 
 AgentType Simulator::get_type(Location loc) const {
-  if (!in_grid(loc)) {
-    return NONE;
-  }
-
   Agent *agent = simgrid.get_cell(loc);
 
   if (agent == nullptr)
@@ -128,21 +124,13 @@ AgentType Simulator::get_type(Location loc) const {
   return agent->get_type();
 }
 
-bool Simulator::set(Location loc, AgentType atype)
-{
-  if (!in_grid(loc)) {
-    return false;
-  }
-
-  if (simgrid.get_cell(loc) != nullptr)
-  {
+bool Simulator::set(Location loc, AgentType atype) {
+  if (simgrid.get_cell(loc) != nullptr) {
     return false;
   }
 
   Agent *agent = nullptr;
-  switch (atype)
-  {
-
+  switch (atype) {
   case ACORN:
     agent = new Acorn();
     break;
@@ -190,7 +178,7 @@ void Simulator::clear() {
 }
 
 bool Simulator::energize(Location loc, int energy) {
-  if (!in_grid(loc) || simgrid.get_cell(loc) == nullptr) {
+  if (simgrid.get_cell(loc) == nullptr) {
     return false;
   }
 
