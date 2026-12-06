@@ -415,6 +415,11 @@ TEST_CASE("Simulator: Fox animation (add your own REQUIRE statements)", "[simula
   REQUIRE(si.set(Location{3, 3}, SQUL));
   REQUIRE(si.set(Location{1, 2}, ACORN));
   si.export_animation("fox_animation", 7, 90); // 7 steps, exported as a gif; compare with the statement
+
+  // my own
+  REQUIRE(si.get_type(Location{0, 0}) == FOX);
+  REQUIRE(si.get_type(Location{1, 1}) == ACORN);
+  REQUIRE(si.get_type(Location{1, 2}) == ACORN);
 }
 
 // The whole park from the top of the problem statement.
@@ -438,20 +443,21 @@ TEST_CASE("Simulator: the whole park", "[simulator]") {
 
 // TODO: Your test cases here (Section 5 of the problem statement)
 
-TEST_CASE("Grid invalid size & negative index", "[simulator]") {
+TEST_CASE("Grid invalid size & negative index", "[simulator]") { // Grid rejects a size of 0 and a negative row index
   REQUIRE_THROWS_AS(Grid<int>(0), std::invalid_argument);
   Grid<int> g(3);
   REQUIRE_THROWS_AS(g.get_cell(Location{-1, 0}), std::out_of_range);
 }
 
-TEST_CASE("Acorn cannot grow w/o enough energy", "[simulator]") {
+TEST_CASE("Acorn cannot grow w/o enough energy", "[simulator]") { // A new acorn (5 energy) cannot grow, and the fail act changes nothing
   Acorn a;
   REQUIRE_FALSE(a.act());
   REQUIRE(a.get_energy() == Acorn::PHOTO_ENERGY);
   REQUIRE(a.action() == LEFT);
 }
 
-TEST_CASE("Sim acorn grows DOWN when LEFT is blocked", "[simulator]") {
+TEST_CASE("Sim acorn grows DOWN when LEFT is blocked", "[simulator]") { // Corner acorn at 20 energy grows DOWN because LEFT is taken
+
   Simulator si(3);
   REQUIRE(si.set(Location{0, 2}, ACORN));
   REQUIRE(si.energize(Location{0, 2}, 10));
@@ -460,17 +466,35 @@ TEST_CASE("Sim acorn grows DOWN when LEFT is blocked", "[simulator]") {
   REQUIRE(si.get_type(Location{1, 2}) == ACORN);
 }
 
-TEST_CASE("Squirrel cannot act w/o energy", "[simulator]") {
+TEST_CASE("Squirrel cannot act w/o energy", "[simulator]") { // A squirrel with 0 energy cannot move, so its direction stays UP
   Squirrel s(0);
   REQUIRE_FALSE(s.act());
   REQUIRE(s.action() == UP);
 }
 
-TEST_CASE("Sim squirrel eats an acorn", "[simulator]") {
+TEST_CASE("Sim squirrel eats an acorn", "[simulator]") { // The squirrel moves UP onto the acorn and eats it
   Simulator si(3);
   REQUIRE(si.set(Location{2, 2}, SQUL));
   REQUIRE(si.set(Location{1, 2}, ACORN));
   si.update();
   REQUIRE(si.get_type(Location{1, 2}) == SQUL);
   REQUIRE(si.get_type(Location{2, 2}) == NONE);
+}
+
+TEST_CASE("Fox sequence and energy floor", "[simulator]") { // Fox energy stops at 0, and its moves go UP, UP, UP, LEFT
+  Fox f(3);
+  REQUIRE(f.get_type() == FOX);
+  REQUIRE(f.act());
+  REQUIRE(f.get_energy() == 0);
+  REQUIRE(f.next_action() == UP);
+  REQUIRE(f.next_action() == LEFT);
+}
+
+TEST_CASE("Sim fox eats a squirrel", "[simulator]") { // The squirrel moves above the fox and gets eaten
+  Simulator si(3);
+  REQUIRE(si.set(Location{0, 2}, SQUL));
+  REQUIRE(si.set(Location{1, 1}, FOX));
+  si.update();
+  REQUIRE(si.get_type(Location{0, 1}) == FOX);
+  REQUIRE_FALSE(si.done());
 }

@@ -32,11 +32,11 @@ Direction Fox::next_action() {
   return action();
 }
 
-bool Fox::can_act() const {
+bool Fox::can_act() const { // any energy left to move
   return energy > 0;
 }
 
-bool Fox::act() {
+bool Fox::act() { // Pays MOVE_ENERGY and steps to the next direction
   if (!can_act()) {
     return false;
   }

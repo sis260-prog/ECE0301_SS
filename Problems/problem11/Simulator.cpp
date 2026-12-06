@@ -29,6 +29,7 @@ Location Simulator::loc_from_direction(Location loc, Direction dir) {
   return newloc;
 }
 
+// photosynthesis, or grows a new acorn in the first free direction
 void Simulator::update_acorn(Location loc) {
   Agent *acorn = simgrid.get_cell(loc);
 
@@ -50,13 +51,11 @@ void Simulator::update_acorn(Location loc) {
   }
 }
 
-void Simulator::update_squirrel(Location loc)
-{
+void Simulator::update_squirrel(Location loc) { // squirrel eat acrons
   update_animal(loc, ACORN, Squirrel::MOVES);
 }
 
-void Simulator::update_fox(Location loc)
-{
+void Simulator::update_fox(Location loc) { // foxe eats squirrel
   update_animal(loc, SQUL, Fox::MOVES);
 }
 
@@ -65,12 +64,11 @@ bool Simulator::in_grid(Location loc) const {
   return loc.row >= 0 && loc.col >= 0 && loc.row < n && loc.col < n;
 }
 
-bool Simulator::is_empty(Location loc) const
-{
+bool Simulator::is_empty(Location loc) const {
   return in_grid(loc) && get_type(loc) == NONE;
 }
 
-void Simulator::update_animal(Location loc, AgentType food, int moves) {
+void Simulator::update_animal(Location loc, AgentType food, int moves) { // shared squirrel fox update
   Agent *animal = simgrid.get_cell(loc);
 
   if (!animal->can_act()) {
