@@ -11,11 +11,9 @@
 #include <vector>
 
 // Private helper methods.
-Location Simulator::loc_from_direction(Location loc, Direction dir)
-{
+Location Simulator::loc_from_direction(Location loc, Direction dir) {
   Location newloc = loc;
-  switch (dir)
-  {
+  switch (dir) {
   case LEFT:
     newloc.col--;
     break;
@@ -31,21 +29,18 @@ Location Simulator::loc_from_direction(Location loc, Direction dir)
   return newloc;
 }
 
-void Simulator::update_acorn(Location loc)
-{
+void Simulator::update_acorn(Location loc) {
   Agent *acorn = simgrid.get_cell(loc);
 
-  if (!acorn->can_act())
-  {
+  if (!acorn->can_act()) {
     acorn->energize(0);
     return;
   }
 
-  for (int i = 0; i < Acorn::MOVES; i++)
-  {
+  for (int i = 0; i < Acorn::MOVES; i++) {
     Location target = loc_from_direction(loc, acorn->action());
-    if (is_empty(target))
-    {
+
+    if (is_empty(target)) {
       simgrid.set_cell(target, new Acorn());
       acorn->act();
       return;
@@ -65,8 +60,7 @@ void Simulator::update_fox(Location loc)
   // TODO
 }
 
-bool Simulator::in_grid(Location loc) const
-{
+bool Simulator::in_grid(Location loc) const {
   int n = simgrid.get_size();
   return loc.row >= 0 && loc.col >= 0 && loc.row < n && loc.col < n;
 }
@@ -91,8 +85,7 @@ int Simulator::size() const
   return simgrid.get_size();
 }
 
-AgentType Simulator::get_type(Location loc) const
-{
+AgentType Simulator::get_type(Location loc) const {
   Agent *agent = simgrid.get_cell(loc);
 
   if (agent == nullptr)
@@ -272,67 +265,53 @@ The tick number is in the top-left corner and every agent shows its current ener
 Advances the simulation by steps ticks. To animate and keep testing from the same starting point,
 build a second Simulator the same way.
 */
-bool Simulator::export_animation(std::string outfile, int steps, int delay)
-{
+
+bool Simulator::export_animation(std::string outfile, int steps, int delay) {
   int size = simgrid.get_size();
-  if (outfile.empty() || steps < 0 || delay < 1 || delay > MAX_GIF_DELAY || size > MAX_GIF_GRID)
-  {
+  if (outfile.empty() || steps < 0 || delay < 1 || delay > MAX_GIF_DELAY || size > MAX_GIF_GRID) {
     return false;
   }
   // pixels per cell and size of the energy digits; grids above 16x16 show no numbers
-  int cell = (size <= 10) ? 56 : (size <= 16) ? 40
-                                              : 20;
-  int digit = (size <= 10) ? 3 : (size <= 16) ? 2
-                                              : 0;
+  int cell = (size <= 10) ? 56 : (size <= 16) ? 40 : 20;
+  int digit = (size <= 10) ? 3 : (size <= 16) ? 2 : 0;
   int bar = 24; // height of the top bar with the tick number
   int width = size * cell, height = size * cell + bar;
 
   GifFile gif(outfile + ".gif", width, height, delay);
-  if (!gif.is_open())
-  {
+  if (!gif.is_open()) {
     return false;
   }
 
   Canvas img(width, height);
-  for (int tick = 0; tick <= steps; tick++)
-  {
+  for (int tick = 0; tick <= steps; tick++) {
     img.fill(0, 0, width, bar, TOP_BAR);
     img.number(tick, 6 + 4 * int(std::to_string(tick).size()), bar / 2, 2);
 
-    for (int r = 0; r < size; r++)
-    {
-      for (int c = 0; c < size; c++)
-      {
+    for (int r = 0; r < size; r++) {
+      for (int c = 0; c < size; c++) {
         int x0 = c * cell, y0 = bar + r * cell;
         img.fill(x0, y0, cell, cell, (r + c) % 2 == 0 ? GRASS_A : GRASS_B);
 
         AgentType type = get_type(Location{r, c});
-        if (type == NONE)
-        {
+        if (type == NONE) {
           continue;
         }
         // paint the agent's shape pixel by pixel, (dx, dy) measured from the cell center
         int h = cell * 3 / 7;
-        for (int dy = -h; dy <= h; dy++)
-        {
-          for (int dx = -h; dx <= h; dx++)
-          {
+        for (int dy = -h; dy <= h; dy++) {
+          for (int dx = -h; dx <= h; dx++) {
             bool inside = false;
             Color color = ACORN_C;
-            if (type == ACORN)
-            {
+            if (type == ACORN) {
               inside = dx * dx + dy * dy <= (h - 3) * (h - 3);
-            }
-            else if (type == SQUL)
-            {
+            } else if (type == SQUL) {
               inside = true;
               color = SQUL_C;
-            }
-            else
-            {
+            } else {
               inside = 4 * std::abs(dx) <= 3 * (h - dy); // triangle, wide at the top
               color = FOX_C;
             }
+
             if (inside)
             {
               img.set(x0 + cell / 2 + dx, y0 + cell / 2 + dy, color);
@@ -421,7 +400,7 @@ bool Simulator::export_trace(std::ostream &out, int steps)
     {
       return false;
     }
-    if (tick < steps)
+    if (tick < steps) 
     {
       update();
     }

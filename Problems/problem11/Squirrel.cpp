@@ -2,54 +2,47 @@
 
 const int Squirrel::MOVES = 2;
 const int Squirrel::MOVE_ENERGY = 5;
+static const Direction MOVE_ORDER[] = {UP, LEFT};
 
-Squirrel::Squirrel()
-{
-  // TODO
+Squirrel::Squirrel() : energy(4 * MOVE_ENERGY), dir_index(0) {}
+
+Squirrel::Squirrel(int e) : energy(e), dir_index(0) {}
+
+AgentType Squirrel::get_type() const {
+  return SQUL;
 }
 
-Squirrel::Squirrel(int e)
-{
-  // TODO
+int Squirrel::get_energy() const {
+  return energy;
 }
 
-AgentType Squirrel::get_type() const
-{
-  // TODO
-  return NONE;
+void Squirrel::energize(int e) {
+  energy += e;
 }
 
-int Squirrel::get_energy() const
-{
-  // TODO
-  return 0;
+Direction Squirrel::action() const {
+  return MOVE_ORDER[dir_index];
 }
 
-void Squirrel::energize(int e)
-{
-  // TODO
+Direction Squirrel::next_action() {
+  dir_index = (dir_index + 1) % MOVES;
+  return action();
 }
 
-Direction Squirrel::action() const
-{
-  // TODO
-  return RIGHT;
+bool Squirrel::can_act() const {
+  return energy > 0;
 }
 
-Direction Squirrel::next_action()
-{
-  // TODO
-  return RIGHT;
-}
+bool Squirrel::act() {
+  if (!can_act()) {
+    return false;
+  }
 
-bool Squirrel::can_act() const
-{
-  // TODO
-  return false;
-}
+  energy -= MOVE_ENERGY;
+  if (energy < 0) {
+    energy = 0;
+  }
 
-bool Squirrel::act()
-{
-  // TODO
-  return false;
+  next_action();
+  return true;
 }

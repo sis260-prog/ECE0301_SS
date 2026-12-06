@@ -459,3 +459,9 @@ TEST_CASE("Sim acorn grows DOWN when LEFT is blocked", "[simulator]") {
   si.update();
   REQUIRE(si.get_type(Location{1, 2}) == ACORN);
 }
+
+TEST_CASE("Squirrel cannot act w/o energy", "[simulator]") {
+  Squirrel s(0);
+  REQUIRE_FALSE(s.act());
+  REQUIRE(s.action() == UP);
+}
