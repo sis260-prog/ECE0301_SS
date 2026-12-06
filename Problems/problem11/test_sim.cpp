@@ -438,15 +438,24 @@ TEST_CASE("Simulator: the whole park", "[simulator]") {
 
 // TODO: Your test cases here (Section 5 of the problem statement)
 
-TEST_CASE("My test: Grid invalid size and negative index", "[simulator]") {
+TEST_CASE("Grid invalid size & negative index", "[simulator]") {
   REQUIRE_THROWS_AS(Grid<int>(0), std::invalid_argument);
   Grid<int> g(3);
   REQUIRE_THROWS_AS(g.get_cell(Location{-1, 0}), std::out_of_range);
 }
 
-TEST_CASE("My test: Acorn cannot grow without enough energy", "[simulator]") {
+TEST_CASE("Acorn cannot grow w/o enough energy", "[simulator]") {
   Acorn a;
   REQUIRE_FALSE(a.act());
   REQUIRE(a.get_energy() == Acorn::PHOTO_ENERGY);
   REQUIRE(a.action() == LEFT);
+}
+
+TEST_CASE("Sim acorn grows DOWN when LEFT is blocked", "[simulator]") {
+  Simulator si(3);
+  REQUIRE(si.set(Location{0, 2}, ACORN));
+  REQUIRE(si.energize(Location{0, 2}, 10));
+  REQUIRE(si.set(Location{0, 1}, ACORN));
+  si.update();
+  REQUIRE(si.get_type(Location{1, 2}) == ACORN);
 }

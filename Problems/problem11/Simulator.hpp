@@ -62,6 +62,8 @@ private:
       void update_acorn(Location loc);
       void update_squirrel(Location loc);
       void update_fox(Location loc);
+      bool in_grid(Location loc) const;
+      bool is_empty(Location loc) const;
 };
 
 #endif

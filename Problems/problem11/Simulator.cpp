@@ -31,9 +31,24 @@ Location Simulator::loc_from_direction(Location loc, Direction dir)
   return newloc;
 }
 
-void Simulator::update_acorn(Location loc)
-{
-  // TODO
+void Simulator::update_acorn(Location loc) {
+  Agent *acorn = simgrid.get_cell(loc);
+
+  if (!acorn->can_act())  {
+    acorn->energize(0);
+    return;
+  }
+
+  for (int i = 0; i < Acorn::MOVES; i++)  {
+    Location target = loc_from_direction(loc, acorn->action());
+    if (is_empty(target)) {
+      simgrid.set_cell(target, new Acorn());
+      acorn->act();
+      return;
+    }
+
+    acorn->next_action();
+  }
 }
 
 void Simulator::update_squirrel(Location loc)
@@ -44,6 +59,15 @@ void Simulator::update_squirrel(Location loc)
 void Simulator::update_fox(Location loc)
 {
   // TODO
+}
+
+bool Simulator::in_grid(Location loc) const {
+  int n = simgrid.get_size();
+  return loc.row >= 0 && loc.col >= 0 && loc.row < n && loc.col < n;
+}
+
+bool Simulator::is_empty(Location loc) const {
+  return in_grid(loc) && get_type(loc) == NONE;
 }
 
 // Public methods.
@@ -61,30 +85,61 @@ int Simulator::size() const
   return simgrid.get_size();
 }
 
-AgentType Simulator::get_type(Location loc) const
-{
-  // TODO
-  return NONE;
+AgentType Simulator::get_type(Location loc) const {
+  Agent *agent = simgrid.get_cell(loc);
+
+  if (agent == nullptr) {
+    return NONE;
+  }
+
+  return agent->get_type();
 }
 
-bool Simulator::set(Location loc, AgentType atype)
-{
-  // TODO
-  return false;
-}
+bool Simulator::set(Location loc, AgentType atype) {
+  if (simgrid.get_cell(loc) != nullptr) {
+    return false;
+  }
 
-bool Simulator::done() const
-{
-  // TODO
+  Agent *agent = nullptr;
+  switch (atype) {
+
+  case ACORN:
+    agent = new Acorn();
+    break;
+  case SQUL:
+    agent = new Squirrel();
+    break;
+  case FOX:
+    agent = new Fox();
+    break;
+  case NONE:
+    return false;
+  }
+
+  simgrid.set_cell(loc, agent);
   return true;
 }
 
-bool Simulator::remove(Location loc)
-{
-  if (get_type(loc) == NONE)
-  {
+bool Simulator::done() const {
+  int n = simgrid.get_size();
+
+  for (int r = 0; r < n; r++) {
+    for (int c = 0; c < n; c++) {
+      AgentType type = get_type(Location{r, c});
+      if (type == SQUL || type == FOX) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+bool Simulator::remove(Location loc) {
+  if (get_type(loc) == NONE) {
     return false;
   }
+  
   simgrid.set_cell(loc, nullptr);
   return true;
 }
