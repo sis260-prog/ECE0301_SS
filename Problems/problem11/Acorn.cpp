@@ -51,6 +51,11 @@ bool Acorn::can_act() const
 
 bool Acorn::act()
 {
-    // TODO
+    if (!can_act()) {
     return false;
+    }
+
+    energy -= GROW_ENERGY;
+    next_action();
+    return true;
 }

@@ -17,6 +17,8 @@ class Acorn : public Agent
 {
 private:
   // TODO: your private members
+  int energy;
+  int dir_index;
 
 public:
   static const int PHOTO_ENERGY;

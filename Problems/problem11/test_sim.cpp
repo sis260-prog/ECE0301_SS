@@ -408,8 +408,7 @@ TEST_CASE("Simulator: Test Simulator Squirrel movement", "[simulator]")
 }
 
 // Milestone 4: Fox
-TEST_CASE("Simulator: Fox animation (add your own REQUIRE statements)", "[simulator]")
-{
+TEST_CASE("Simulator: Fox animation (add your own REQUIRE statements)", "[simulator]") {
   // a fox catches a squirrel, then an acorn blocks it
   Simulator si(5);
   REQUIRE(si.set(Location{4, 2}, FOX));
@@ -420,13 +419,11 @@ TEST_CASE("Simulator: Fox animation (add your own REQUIRE statements)", "[simula
 
 // The whole park from the top of the problem statement.
 // Once Fox works, build/my_park.gif should match that animation tick for tick.
-TEST_CASE("Simulator: the whole park", "[simulator]")
-{
+TEST_CASE("Simulator: the whole park", "[simulator]") {
   Simulator si(9);
   Location acorns[6] = {{2, 6}, {5, 2}, {6, 6}, {3, 3}, {7, 4}, {1, 2}};
   int extra[6] = {10, 5, 10, 0, -5, 5};
-  for (int i = 0; i < 6; i++)
-  {
+  for (int i = 0; i < 6; i++) {
     REQUIRE(si.set(acorns[i], ACORN));
     // Acorn::energize adds PHOTO_ENERGY plus the argument, so -5 leaves the energy unchanged
     REQUIRE(si.energize(acorns[i], extra[i]));
@@ -440,3 +437,16 @@ TEST_CASE("Simulator: the whole park", "[simulator]")
 }
 
 // TODO: Your test cases here (Section 5 of the problem statement)
+
+TEST_CASE("My test: Grid invalid size and negative index", "[simulator]") {
+  REQUIRE_THROWS_AS(Grid<int>(0), std::invalid_argument);
+  Grid<int> g(3);
+  REQUIRE_THROWS_AS(g.get_cell(Location{-1, 0}), std::out_of_range);
+}
+
+TEST_CASE("My test: Acorn cannot grow without enough energy", "[simulator]") {
+  Acorn a;
+  REQUIRE_FALSE(a.act());
+  REQUIRE(a.get_energy() == Acorn::PHOTO_ENERGY);
+  REQUIRE(a.action() == LEFT);
+}
