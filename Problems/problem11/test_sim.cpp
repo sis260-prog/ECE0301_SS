@@ -465,3 +465,12 @@ TEST_CASE("Squirrel cannot act w/o energy", "[simulator]") {
   REQUIRE_FALSE(s.act());
   REQUIRE(s.action() == UP);
 }
+
+TEST_CASE("Sim squirrel eats an acorn", "[simulator]") {
+  Simulator si(3);
+  REQUIRE(si.set(Location{2, 2}, SQUL));
+  REQUIRE(si.set(Location{1, 2}, ACORN));
+  si.update();
+  REQUIRE(si.get_type(Location{1, 2}) == SQUL);
+  REQUIRE(si.get_type(Location{2, 2}) == NONE);
+}

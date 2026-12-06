@@ -2,54 +2,60 @@
 
 const int Fox::MOVES = 4;
 const int Fox::MOVE_ENERGY = 7;
+static const Direction MOVE_ORDER[] = {DOWN, LEFT, UP, RIGHT};
 
 Fox::Fox()
+  : energy(4 * MOVE_ENERGY), dir_index(0)
 {
-  // TODO
 }
 
 Fox::Fox(int e)
+  : energy(e), dir_index(0)
 {
-  // TODO
 }
 
 AgentType Fox::get_type() const
 {
-  // TODO
-  return NONE;
+  return FOX;
 }
 
 int Fox::get_energy() const
 {
-  // TODO
-  return 0;
+  return energy;
 }
 
 void Fox::energize(int e)
 {
-  // TODO
+  energy += e;
 }
 
 Direction Fox::action() const
 {
-  // TODO
-  return RIGHT;
+  return MOVE_ORDER[dir_index];
 }
 
 Direction Fox::next_action()
 {
-  // TODO
-  return RIGHT;
+  dir_index = (dir_index + 1) % MOVES;
+  return action();
 }
 
 bool Fox::can_act() const
 {
-  // TODO
-  return false;
+  return energy > 0;
 }
 
 bool Fox::act()
 {
-  // TODO
-  return false;
+  if (!can_act()) {
+    return false;
+  }
+
+  energy -= MOVE_ENERGY;
+  if (energy < 0) {
+    energy = 0;
+  }
+
+  next_action();
+  return true;
 }

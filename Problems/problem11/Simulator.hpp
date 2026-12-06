@@ -64,6 +64,7 @@ private:
       void update_fox(Location loc);
       bool in_grid(Location loc) const;
       bool is_empty(Location loc) const;
+      void update_animal(Location loc, AgentType food, int moves);
 };
 
 #endif

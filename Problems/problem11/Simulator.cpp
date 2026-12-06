@@ -52,12 +52,12 @@ void Simulator::update_acorn(Location loc) {
 
 void Simulator::update_squirrel(Location loc)
 {
-  // TODO
+  update_animal(loc, ACORN, Squirrel::MOVES);
 }
 
 void Simulator::update_fox(Location loc)
 {
-  // TODO
+  update_animal(loc, SQUL, Fox::MOVES);
 }
 
 bool Simulator::in_grid(Location loc) const {
@@ -68,6 +68,34 @@ bool Simulator::in_grid(Location loc) const {
 bool Simulator::is_empty(Location loc) const
 {
   return in_grid(loc) && get_type(loc) == NONE;
+}
+
+void Simulator::update_animal(Location loc, AgentType food, int moves) {
+  Agent *animal = simgrid.get_cell(loc);
+
+  if (!animal->can_act()) {
+    simgrid.set_cell(loc, nullptr);
+    return;
+  }
+
+  for (int i = 0; i < moves; i++) {
+    Location target = loc_from_direction(loc, animal->action());
+    if (is_empty(target)) {
+      simgrid.move(loc, target);
+      break;
+    }
+
+    if (in_grid(target) && get_type(target) == food) {
+      animal->energize(simgrid.get_cell(target)->get_energy());
+      simgrid.set_cell(target, nullptr);
+      simgrid.move(loc, target);
+      break;
+    }
+
+    animal->next_action();
+  }
+
+  animal->act();
 }
 
 // Public methods.
@@ -86,6 +114,10 @@ int Simulator::size() const
 }
 
 AgentType Simulator::get_type(Location loc) const {
+  if (!in_grid(loc)) {
+    return NONE;
+  }
+
   Agent *agent = simgrid.get_cell(loc);
 
   if (agent == nullptr)
@@ -98,6 +130,10 @@ AgentType Simulator::get_type(Location loc) const {
 
 bool Simulator::set(Location loc, AgentType atype)
 {
+  if (!in_grid(loc)) {
+    return false;
+  }
+
   if (simgrid.get_cell(loc) != nullptr)
   {
     return false;
@@ -124,17 +160,14 @@ bool Simulator::set(Location loc, AgentType atype)
   return true;
 }
 
-bool Simulator::done() const
-{
+bool Simulator::done() const {
   int n = simgrid.get_size();
 
-  for (int r = 0; r < n; r++)
-  {
-    for (int c = 0; c < n; c++)
-    {
+  for (int r = 0; r < n; r++) {
+    for (int c = 0; c < n; c++) {
       AgentType type = get_type(Location{r, c});
-      if (type == SQUL || type == FOX)
-      {
+      
+      if (type == SQUL || type == FOX) {
         return false;
       }
     }
@@ -143,10 +176,8 @@ bool Simulator::done() const
   return true;
 }
 
-bool Simulator::remove(Location loc)
-{
-  if (get_type(loc) == NONE)
-  {
+bool Simulator::remove(Location loc) {
+  if (get_type(loc) == NONE) {
     return false;
   }
 
@@ -154,13 +185,12 @@ bool Simulator::remove(Location loc)
   return true;
 }
 
-void Simulator::clear()
-{
+void Simulator::clear() {
   simgrid.clear();
 }
 
 bool Simulator::energize(Location loc, int energy) {
-  if (simgrid.get_cell(loc) == nullptr) {
+  if (!in_grid(loc) || simgrid.get_cell(loc) == nullptr) {
     return false;
   }
 
