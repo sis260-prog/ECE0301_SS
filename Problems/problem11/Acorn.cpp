@@ -5,14 +5,12 @@ const int Acorn::GROW_ENERGY = 20;
 const int Acorn::MOVES = 4;
 static const Direction GROWTH_ORDER[] = {LEFT, UP, RIGHT, DOWN};
 
-Acorn::Acorn()
+Acorn::Acorn() : energy(PHOTO_ENERGY), dir_index(0)
 {
-    // TODO
 }
 
-Acorn::Acorn(int e)
+Acorn::Acorn(int e) : energy(e), dir_index(0)
 {
-    // TODO
 }
 
 AgentType Acorn::get_type() const {
